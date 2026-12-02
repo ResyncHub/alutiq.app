@@ -21,8 +21,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           <Link href="/" className="flex items-center">
             <Image
               src="/logo-wordmark.png"
-              alt="Alutiq"
-              width={60}
+              alt="VEXAL"
+              width={73}
               height={24}
               priority
               className="rounded-md"

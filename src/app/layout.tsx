@@ -13,15 +13,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Alutiq",
+  title: "VEXAL",
   description: "System operacyjny serwisu okienno-drzwiowego i automatyki.",
-  applicationName: "Alutiq",
+  applicationName: "VEXAL",
   appleWebApp: {
     // iOS ignoruje manifest.webmanifest przy „Dodaj do ekranu głównego" —
     // te znaczniki są jedynym sposobem na tryb pełnoekranowy (bez paska Safari).
     capable: true,
     statusBarStyle: "default",
-    title: "Alutiq",
+    title: "VEXAL",
   },
 };
 

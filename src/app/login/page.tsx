@@ -33,8 +33,8 @@ export default function LoginPage() {
         <div className="mb-8 flex flex-col items-center gap-3 text-center">
           <Image
             src="/logo-wordmark.png"
-            alt="Alutiq"
-            width={90}
+            alt="VEXAL"
+            width={109}
             height={36}
             priority
             className="rounded-md"

@@ -1,4 +1,4 @@
-# Alutiq
+# VEXAL
 
 System operacyjny jednoosobowego serwisu okienno-drzwiowego i automatyki
 (bramy, napędy, rolety, automaty drzwiowe, automatyka tarasowa).
