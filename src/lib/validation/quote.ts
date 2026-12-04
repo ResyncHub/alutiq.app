@@ -5,6 +5,7 @@ import {
   LAMELA_ORIENTATIONS,
   OKUCIE_MATERIALS,
   PROFILE_TYPES,
+  QUOTE_ITEM_UNITS,
   QUOTE_KINDS,
   QUOTE_MODULE_TYPES,
   QUOTE_STATUSES,
@@ -220,6 +221,7 @@ export const deleteLineSchema = z.object({
 
 export const quoteCustomItemFieldsSchema = z.object({
   label: z.string().trim().min(1, "Podaj nazwę pozycji").max(200),
+  unit: z.enum(QUOTE_ITEM_UNITS),
   widthCm: optionalPositiveCmField,
   heightCm: optionalPositiveCmField,
   quantity: z.union([z.string(), z.number()]).transform((v, ctx) => {

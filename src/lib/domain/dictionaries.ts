@@ -226,6 +226,18 @@ export function quoteModuleTypeLabel(value: string): string {
   return (QUOTE_MODULE_TYPE_LABELS as Record<string, string>)[value] ?? value;
 }
 
+export const QUOTE_ITEM_UNITS = ["szt", "mb"] as const;
+export type QuoteItemUnit = (typeof QUOTE_ITEM_UNITS)[number];
+
+export const QUOTE_ITEM_UNIT_LABELS: Record<QuoteItemUnit, string> = {
+  szt: "szt.",
+  mb: "mb",
+};
+
+export function quoteItemUnitLabel(value: string): string {
+  return (QUOTE_ITEM_UNIT_LABELS as Record<string, string>)[value] ?? value;
+}
+
 export const PROFILE_TYPES = ["rama", "drzwi_przesuwne_gorny", "drzwi_przesuwne_dolny"] as const;
 export type ProfileTypeValue = (typeof PROFILE_TYPES)[number];
 

@@ -710,6 +710,7 @@ export type Database = {
           quantity: number
           quote_id: string
           total_gr: number
+          unit: string
           unit_price_gr: number
           updated_at: string
           user_id: string
@@ -725,6 +726,7 @@ export type Database = {
           quantity?: number
           quote_id: string
           total_gr: number
+          unit?: string
           unit_price_gr: number
           updated_at?: string
           user_id?: string
@@ -739,6 +741,7 @@ export type Database = {
           quantity?: number
           quote_id?: string
           total_gr?: number
+          unit?: string
           unit_price_gr?: number
           updated_at?: string
           user_id?: string

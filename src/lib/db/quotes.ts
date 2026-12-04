@@ -223,6 +223,7 @@ export async function duplicateQuote(sourceId: string): Promise<Quote> {
       quote_id: newQuote.id,
       position: item.position,
       label: item.label,
+      unit: item.unit,
       width_cm: item.width_cm,
       height_cm: item.height_cm,
       quantity: item.quantity,
@@ -593,6 +594,7 @@ export async function addCustomItem(input: unknown): Promise<QuoteCustomItem> {
       quote_id: v.quoteId,
       position: count ?? 0,
       label: v.label,
+      unit: v.unit,
       width_cm: v.widthCm,
       height_cm: v.heightCm,
       quantity: v.quantity,
@@ -614,6 +616,7 @@ export async function updateCustomItem(input: unknown): Promise<QuoteCustomItem>
     .from("quote_custom_item")
     .update({
       label: v.label,
+      unit: v.unit,
       width_cm: v.widthCm,
       height_cm: v.heightCm,
       quantity: v.quantity,

@@ -11,12 +11,16 @@ import { Field, TextInput } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { formatPln } from "@/lib/domain/money";
+import { QUOTE_ITEM_UNITS, QUOTE_ITEM_UNIT_LABELS, quoteItemUnitLabel } from "@/lib/domain/dictionaries";
 import { quoteCustomItemFieldsSchema } from "@/lib/validation/quote";
 import type { QuoteCustomItem } from "@/lib/db/quotes";
 import { addCustomItemAction, deleteCustomItemAction, updateCustomItemAction } from "../actions";
 
 type ItemFormValues = z.input<typeof quoteCustomItemFieldsSchema>;
 type ItemFieldsValues = z.output<typeof quoteCustomItemFieldsSchema>;
+
+const selectClass =
+  "touch-target w-full rounded-app border border-border bg-surface px-3 text-sm outline-none focus:border-accent";
 
 function grToInput(gr: number): string {
   return (gr / 100).toFixed(2).replace(".", ",");
@@ -41,12 +45,13 @@ function ItemForm({
     defaultValues: item
       ? {
           label: item.label,
+          unit: item.unit as (typeof QUOTE_ITEM_UNITS)[number],
           widthCm: item.width_cm ?? "",
           heightCm: item.height_cm ?? "",
           quantity: item.quantity,
           unitPriceGr: grToInput(item.unit_price_gr),
         }
-      : { label: "", widthCm: "", heightCm: "", quantity: 1, unitPriceGr: "" },
+      : { label: "", unit: "szt", widthCm: "", heightCm: "", quantity: 1, unitPriceGr: "" },
   });
   const { errors, isSubmitting } = form.formState;
 
@@ -98,11 +103,21 @@ function ItemForm({
               </Field>
             </div>
             <div className="flex-1">
-              <Field label="Cena jedn. (zł)" error={errors.unitPriceGr?.message}>
-                <TextInput inputMode="decimal" placeholder="0,00" {...form.register("unitPriceGr")} />
+              <Field label="Jednostka" error={errors.unit?.message}>
+                <select className={selectClass} {...form.register("unit")}>
+                  {QUOTE_ITEM_UNITS.map((u) => (
+                    <option key={u} value={u}>
+                      {QUOTE_ITEM_UNIT_LABELS[u]}
+                    </option>
+                  ))}
+                </select>
               </Field>
             </div>
           </div>
+
+          <Field label="Cena jedn. (zł)" error={errors.unitPriceGr?.message}>
+            <TextInput inputMode="decimal" placeholder="0,00" {...form.register("unitPriceGr")} />
+          </Field>
 
           {serverError ? (
             <p
@@ -150,7 +165,7 @@ export function CustomItemsEditor({
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{item.label}</p>
                 <p className="tabular text-sm text-muted">
-                  {item.quantity} × {formatPln(item.unit_price_gr)}
+                  {item.quantity} {quoteItemUnitLabel(item.unit)} × {formatPln(item.unit_price_gr)}
                 </p>
               </div>
               <div className="flex items-center gap-1">

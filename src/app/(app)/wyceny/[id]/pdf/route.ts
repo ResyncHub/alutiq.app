@@ -55,9 +55,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     itemsSubtotalGr += item.total_gr;
     return {
       label: item.label,
-      widthCm: item.width_cm,
-      heightCm: item.height_cm,
+      unit: item.unit as PdfCustomItem["unit"],
       quantity: item.quantity,
+      unitPriceGr: item.unit_price_gr,
       valueGr: item.total_gr,
     };
   });

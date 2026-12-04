@@ -139,6 +139,41 @@ const styles = StyleSheet.create({
   specLine: { fontSize: 9, color: "#3f3f46", marginBottom: 2, lineHeight: 1.3 },
   specBullet: { color: MUTED },
 
+  itemsTable: {
+    borderWidth: 1,
+    borderColor: BORDER,
+    borderRadius: 3,
+    marginBottom: 8,
+  },
+  itemsTableHeaderRow: {
+    flexDirection: "row",
+    backgroundColor: ACCENT_SOFT,
+    borderBottomWidth: 1,
+    borderBottomColor: BORDER,
+    paddingVertical: 5,
+    paddingHorizontal: 8,
+  },
+  itemsTableRow: {
+    flexDirection: "row",
+    borderBottomWidth: 1,
+    borderBottomColor: BORDER,
+    paddingVertical: 5,
+    paddingHorizontal: 8,
+  },
+  itemsTableHeaderCell: {
+    fontSize: 7.5,
+    fontWeight: "bold",
+    color: ACCENT,
+    textTransform: "uppercase",
+  },
+  itemsTableCell: { fontSize: 9 },
+  itemsTableCellLp: { width: 20, color: MUTED },
+  itemsTableCellName: { flex: 1, paddingRight: 6 },
+  itemsTableCellUnit: { width: 36, textAlign: "center", color: MUTED },
+  itemsTableCellQty: { width: 40, textAlign: "center" },
+  itemsTableCellPrice: { width: 60, textAlign: "right" },
+  itemsTableCellValue: { width: 65, textAlign: "right", fontWeight: "bold" },
+
   summary: { marginTop: 14, alignSelf: "flex-end", width: "55%" },
   summaryRow: {
     flexDirection: "row",
@@ -203,9 +238,9 @@ export interface PdfOpening {
 
 export interface PdfCustomItem {
   label: string;
-  widthCm: number | null;
-  heightCm: number | null;
+  unit: "szt" | "mb";
   quantity: number;
+  unitPriceGr: number;
   valueGr: number;
 }
 
@@ -228,6 +263,11 @@ const FINISH_LABEL: Record<LamelaFinish, string> = {
 const ORIENTATION_LABEL: Record<LamelaOrientation, string> = {
   poziomo: "poziome",
   pionowo: "pionowe",
+};
+
+const UNIT_LABEL: Record<PdfCustomItem["unit"], string> = {
+  szt: "szt.",
+  mb: "mb",
 };
 
 function fmtDate(d: Date | null): string {
@@ -345,26 +385,38 @@ export function QuoteDocument({
         {customItems.length > 0 && (
           <View wrap={false}>
             {openings.length > 0 && <Text style={styles.openingTitle}>Pozostałe pozycje</Text>}
-            {customItems.map((item, i) => (
-              <View key={i} style={styles.moduleCard}>
-                <View style={styles.moduleHeaderRow}>
-                  <Text style={styles.moduleTitle}>{item.label}</Text>
-                  <Text style={styles.moduleValue}>{formatPln(item.valueGr)}</Text>
-                </View>
-                {(item.widthCm || item.heightCm) && (
-                  <Text style={styles.specLine}>
-                    <Text style={styles.specBullet}>Wymiary: </Text>
-                    {item.widthCm ?? "—"}×{item.heightCm ?? "—"} cm
-                  </Text>
-                )}
-                {item.quantity !== 1 && (
-                  <Text style={styles.specLine}>
-                    <Text style={styles.specBullet}>Ilość: </Text>
-                    {item.quantity}
-                  </Text>
-                )}
+            <View style={styles.itemsTable}>
+              <View style={styles.itemsTableHeaderRow}>
+                <Text style={[styles.itemsTableHeaderCell, styles.itemsTableCellLp]}>Lp.</Text>
+                <Text style={[styles.itemsTableHeaderCell, styles.itemsTableCellName]}>Nazwa</Text>
+                <Text style={[styles.itemsTableHeaderCell, styles.itemsTableCellUnit]}>Jedn.</Text>
+                <Text style={[styles.itemsTableHeaderCell, styles.itemsTableCellQty]}>Ilość</Text>
+                <Text style={[styles.itemsTableHeaderCell, styles.itemsTableCellPrice]}>Cena jedn.</Text>
+                <Text style={[styles.itemsTableHeaderCell, styles.itemsTableCellValue]}>Wartość</Text>
               </View>
-            ))}
+              {customItems.map((item, i) => (
+                <View
+                  key={i}
+                  style={[
+                    styles.itemsTableRow,
+                    i === customItems.length - 1 ? { borderBottomWidth: 0 } : {},
+                  ]}
+                >
+                  <Text style={[styles.itemsTableCell, styles.itemsTableCellLp]}>{i + 1}</Text>
+                  <Text style={[styles.itemsTableCell, styles.itemsTableCellName]}>{item.label}</Text>
+                  <Text style={[styles.itemsTableCell, styles.itemsTableCellUnit]}>
+                    {UNIT_LABEL[item.unit]}
+                  </Text>
+                  <Text style={[styles.itemsTableCell, styles.itemsTableCellQty]}>{item.quantity}</Text>
+                  <Text style={[styles.itemsTableCell, styles.itemsTableCellPrice]}>
+                    {formatPln(item.unitPriceGr)}
+                  </Text>
+                  <Text style={[styles.itemsTableCell, styles.itemsTableCellValue]}>
+                    {formatPln(item.valueGr)}
+                  </Text>
+                </View>
+              ))}
+            </View>
           </View>
         )}
 
