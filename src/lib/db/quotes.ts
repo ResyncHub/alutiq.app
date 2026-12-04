@@ -11,10 +11,13 @@ import {
 } from "@/lib/domain/quote-pricing";
 import { computeQuoteTotals } from "@/lib/domain/quote-totals";
 import { generateQuoteNumber, getQuoteCompanySettings, loadPriceCatalog } from "./quote-catalog";
+import { getCustomer } from "./customers";
+import { getSite } from "./sites";
 import {
   addCustomItemSchema,
   addModuleSchema,
   addOpeningSchema,
+  createQuoteSchema,
   deleteLineSchema,
   updateCustomItemSchema,
   updateLineQuantitySchema,
@@ -84,17 +87,52 @@ export async function getQuote(id: string): Promise<QuoteWithDetails | null> {
   };
 }
 
-/** Nowa wycena — numer wygenerowany automatycznie, narzut/ważność z ustawień firmy. */
-export async function createQuote(): Promise<Quote> {
+/** Nowa wycena — numer wygenerowany automatycznie (wspólna seria dla obu
+ * rodzajów, CLAUDE.md §3), narzut/ważność z ustawień firmy. Dla `kind:
+ * "serwis"` można opcjonalnie podać `customerId`/`siteId` z bazy klientów
+ * serwisu — dane klienta trafiają wtedy do płaskich pól `client_*` (tak jak
+ * przy ręcznym wpisaniu); bez klienta pola zostają puste do wypełnienia później. */
+export async function createQuote(input: unknown = {}): Promise<Quote> {
+  const v = createQuoteSchema.parse(input);
   const supabase = await createClient();
   const [number, settings] = await Promise.all([generateQuoteNumber(), getQuoteCompanySettings()]);
 
   const validUntil = addDays(todayInWarsaw(), settings?.quote_validity_days ?? 14);
 
+  let clientName: string | null = null;
+  let clientPhone: string | null = null;
+  let clientEmail: string | null = null;
+  let clientAddress: string | null = null;
+
+  if (v.kind === "serwis" && v.customerId) {
+    const customer = await getCustomer(v.customerId);
+    if (customer) {
+      clientName = customer.name;
+      clientPhone = customer.phone;
+      clientEmail = customer.email;
+    }
+    if (v.siteId) {
+      const site = await getSite(v.siteId);
+      if (site) {
+        clientAddress =
+          [site.label, site.address, [site.postal_code, site.city].filter(Boolean).join(" ")]
+            .filter(Boolean)
+            .join(", ") || null;
+      }
+    }
+  }
+
   const { data, error } = await supabase
     .from("quote")
     .insert({
       number,
+      kind: v.kind,
+      customer_id: v.kind === "serwis" ? v.customerId ?? null : null,
+      site_id: v.kind === "serwis" ? v.siteId ?? null : null,
+      client_name: clientName,
+      client_phone: clientPhone,
+      client_email: clientEmail,
+      client_address: clientAddress,
       valid_until: validUntil,
       markup_percent: settings?.default_markup_percent ?? 0,
       installation_gr: settings?.default_installation_gr ?? 0,
@@ -119,6 +157,9 @@ export async function duplicateQuote(sourceId: string): Promise<Quote> {
     .from("quote")
     .insert({
       number,
+      kind: source.kind,
+      customer_id: source.customer_id,
+      site_id: source.site_id,
       valid_until: validUntil,
       client_name: source.client_name,
       client_nip: source.client_nip,

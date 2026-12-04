@@ -26,6 +26,19 @@ export async function listSiteOptions(): Promise<SiteOption[]> {
   }));
 }
 
+/** Pojedynczy obiekt (aktywny) lub null. */
+export async function getSite(id: string): Promise<Site | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("site")
+    .select("*")
+    .eq("id", id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (error) throw new Error(`Nie udało się pobrać obiektu: ${error.message}`);
+  return data;
+}
+
 /** Lista obiektów (adresów) klienta. */
 export async function listSitesForCustomer(customerId: string): Promise<Site[]> {
   const supabase = await createClient();

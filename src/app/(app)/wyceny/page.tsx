@@ -5,12 +5,18 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/states";
 import { cn } from "@/lib/utils";
 import { formatPln } from "@/lib/domain/money";
-import { quoteStatusClasses, quoteStatusLabel } from "@/lib/domain/dictionaries";
+import { quoteKindLabel, quoteStatusClasses, quoteStatusLabel } from "@/lib/domain/dictionaries";
 import { listQuotes } from "@/lib/db/quotes";
+import { listCustomerOptions } from "@/lib/db/customers";
+import { listSiteOptions } from "@/lib/db/sites";
 import { QuoteCreateButton } from "./quote-create-button";
 
 export default async function QuotesPage() {
-  const quotes = await listQuotes();
+  const [quotes, customers, sites] = await Promise.all([
+    listQuotes(),
+    listCustomerOptions(),
+    listSiteOptions(),
+  ]);
 
   return (
     <>
@@ -34,7 +40,7 @@ export default async function QuotesPage() {
                 <Users className="size-4" aria-hidden />
               </Button>
             </Link>
-            <QuoteCreateButton />
+            <QuoteCreateButton customers={customers} sites={sites} />
           </div>
         }
       />
@@ -62,6 +68,9 @@ export default async function QuotesPage() {
                       )}
                     >
                       {quoteStatusLabel(q.status)}
+                    </span>
+                    <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted">
+                      {quoteKindLabel(q.kind)}
                     </span>
                   </div>
                   <div className="mt-0.5 flex flex-wrap items-baseline gap-x-4 gap-y-0.5 text-sm text-muted">

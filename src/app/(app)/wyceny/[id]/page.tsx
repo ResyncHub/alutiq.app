@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Mail, Phone } from "lucide-react";
 import { formatDatePl } from "@/lib/domain/dates";
 import { formatPln } from "@/lib/domain/money";
-import { quoteStatusClasses, quoteStatusLabel } from "@/lib/domain/dictionaries";
+import { quoteKindLabel, quoteStatusClasses, quoteStatusLabel } from "@/lib/domain/dictionaries";
 import { getQuote } from "@/lib/db/quotes";
 import { cn } from "@/lib/utils";
+import { CustomItemsEditor } from "./custom-items-editor";
 import { OpeningsEditor } from "./openings-editor";
 import { QuoteHeaderActions } from "./quote-header-actions";
 
@@ -37,6 +38,9 @@ export default async function QuoteDetailPage({ params }: PageProps<"/wyceny/[id
               )}
             >
               {quoteStatusLabel(quote.status)}
+            </span>
+            <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted">
+              {quoteKindLabel(quote.kind)}
             </span>
           </div>
           <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
@@ -89,32 +93,23 @@ export default async function QuoteDetailPage({ params }: PageProps<"/wyceny/[id
         </p>
       ) : null}
 
-      <section className="mt-8">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-          Otwory i moduły
-        </h2>
-
-        <OpeningsEditor quoteId={quote.id} openings={quote.openings} />
-      </section>
-
-      {quote.customItems.length > 0 ? (
-        <section className="mt-6">
+      {quote.kind === "lamela" ? (
+        <section className="mt-8">
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-            Pozycje własne
+            Otwory i moduły
           </h2>
-          <ul className="flex flex-col gap-2">
-            {quote.customItems.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-center justify-between rounded-app border border-border bg-surface px-4 py-3"
-              >
-                <span>{item.label}</span>
-                <span className="tabular font-medium">{formatPln(item.total_gr)}</span>
-              </li>
-            ))}
-          </ul>
+
+          <OpeningsEditor quoteId={quote.id} openings={quote.openings} />
         </section>
       ) : null}
+
+      <section className="mt-8">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
+          Pozycje własne
+        </h2>
+
+        <CustomItemsEditor quoteId={quote.id} items={quote.customItems} />
+      </section>
     </>
   );
 }

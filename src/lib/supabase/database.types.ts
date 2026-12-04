@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       coverage_lookup_row: {
@@ -488,13 +513,16 @@ export type Database = {
           client_nip: string | null
           client_phone: string | null
           created_at: string
+          customer_id: string | null
           deleted_at: string | null
           discount_percent: number
           id: string
           installation_gr: number
+          kind: string
           markup_percent: number
           notes: string | null
           number: string
+          site_id: string | null
           status: string
           total_cost_gr: number
           total_price_gr: number
@@ -510,13 +538,16 @@ export type Database = {
           client_nip?: string | null
           client_phone?: string | null
           created_at?: string
+          customer_id?: string | null
           deleted_at?: string | null
           discount_percent?: number
           id?: string
           installation_gr?: number
+          kind?: string
           markup_percent?: number
           notes?: string | null
           number: string
+          site_id?: string | null
           status?: string
           total_cost_gr?: number
           total_price_gr?: number
@@ -531,13 +562,16 @@ export type Database = {
           client_nip?: string | null
           client_phone?: string | null
           created_at?: string
+          customer_id?: string | null
           deleted_at?: string | null
           discount_percent?: number
           id?: string
           installation_gr?: number
+          kind?: string
           markup_percent?: number
           notes?: string | null
           number?: string
+          site_id?: string | null
           status?: string
           total_cost_gr?: number
           total_price_gr?: number
@@ -545,7 +579,22 @@ export type Database = {
           user_id?: string
           valid_until?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "quote_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customer"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quote_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "site"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       quote_client: {
         Row: {
@@ -1037,6 +1086,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {},
   },

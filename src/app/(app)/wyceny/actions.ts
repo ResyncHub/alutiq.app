@@ -3,19 +3,25 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
+  addCustomItemSchema,
   addModuleSchema,
   addOpeningSchema,
+  createQuoteSchema,
+  updateCustomItemSchema,
   updateQuoteHeaderSchema,
   updateQuoteStatusSchema,
 } from "@/lib/validation/quote";
 import {
+  addCustomItem,
   addModule,
   addOpening,
   createQuote,
+  deleteCustomItem,
   deleteModule,
   deleteOpening,
   duplicateQuote,
   softDeleteQuote,
+  updateCustomItem,
   updateQuoteHeader,
   updateQuoteStatus,
 } from "@/lib/db/quotes";
@@ -33,10 +39,12 @@ function toMessage(e: unknown): string {
   return "Wystąpił nieoczekiwany błąd.";
 }
 
-/** Nowa wycena — numer, narzut i ważność ustawiają się automatycznie z ustawień firmy. */
-export async function createQuoteAction(): Promise<ActionResult<{ id: string }>> {
+/** Nowa wycena — numer, narzut i ważność ustawiają się automatycznie z ustawień firmy.
+ * Dla wyceny serwisowej można podać klienta/obiekt z bazy serwisu (opcjonalnie). */
+export async function createQuoteAction(input?: unknown): Promise<ActionResult<{ id: string }>> {
   try {
-    const quote = await createQuote();
+    const values = createQuoteSchema.parse(input ?? {});
+    const quote = await createQuote(values);
     revalidatePath("/wyceny");
     return { ok: true, data: { id: quote.id } };
   } catch (e) {
@@ -144,6 +152,45 @@ export async function deleteModuleAction(id: string, quoteId: string): Promise<A
   try {
     z.string().uuid().parse(id);
     await deleteModule(id);
+    revalidatePath(`/wyceny/${quoteId}`);
+    return { ok: true, data: undefined };
+  } catch (e) {
+    return { ok: false, error: toMessage(e) };
+  }
+}
+
+/** Dodanie pozycji własnej (ręcznie wpisane dane — serwis albo dopisek do lameli). */
+export async function addCustomItemAction(
+  input: unknown,
+  quoteId: string,
+): Promise<ActionResult<{ id: string }>> {
+  try {
+    const values = addCustomItemSchema.parse(input);
+    const item = await addCustomItem(values);
+    revalidatePath(`/wyceny/${quoteId}`);
+    return { ok: true, data: { id: item.id } };
+  } catch (e) {
+    return { ok: false, error: toMessage(e) };
+  }
+}
+
+/** Edycja pozycji własnej. */
+export async function updateCustomItemAction(input: unknown, quoteId: string): Promise<ActionResult> {
+  try {
+    const values = updateCustomItemSchema.parse(input);
+    await updateCustomItem(values);
+    revalidatePath(`/wyceny/${quoteId}`);
+    return { ok: true, data: undefined };
+  } catch (e) {
+    return { ok: false, error: toMessage(e) };
+  }
+}
+
+/** Usunięcie pozycji własnej. */
+export async function deleteCustomItemAction(id: string, quoteId: string): Promise<ActionResult> {
+  try {
+    z.string().uuid().parse(id);
+    await deleteCustomItem(id);
     revalidatePath(`/wyceny/${quoteId}`);
     return { ok: true, data: undefined };
   } catch (e) {

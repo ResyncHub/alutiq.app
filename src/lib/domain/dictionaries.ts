@@ -140,6 +140,18 @@ export function expenseCategoryLabel(value: string): string {
 
 // Moduł Wycen (lamele aluminiowe) — wartości zgodne z CHECK w migracji §3.
 
+export const QUOTE_KINDS = ["lamela", "serwis"] as const;
+export type QuoteKind = (typeof QUOTE_KINDS)[number];
+
+export const QUOTE_KIND_LABELS: Record<QuoteKind, string> = {
+  lamela: "Lamele aluminiowe",
+  serwis: "Serwis",
+};
+
+export function quoteKindLabel(value: string): string {
+  return (QUOTE_KIND_LABELS as Record<string, string>)[value] ?? value;
+}
+
 export const QUOTE_STATUSES = ["draft", "sent", "accepted", "rejected"] as const;
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
 

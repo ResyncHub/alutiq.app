@@ -5,15 +5,19 @@ import {
   LAMELA_ORIENTATIONS,
   OKUCIE_MATERIALS,
   PROFILE_TYPES,
+  QUOTE_KINDS,
   QUOTE_MODULE_TYPES,
   QUOTE_STATUSES,
 } from "@/lib/domain/dictionaries";
 import { optionalDate, optionalEmail, optionalText } from "./common";
 
 /**
- * Schematy walidacji dla domeny Wycen (lamele aluminiowe) — jedno źródło
- * prawdy dla formularzy i Server Actions (CLAUDE.md §5). Osobna domena od
- * serwisu (§3) — żaden schemat tutaj nie odwołuje się do klienta serwisowego.
+ * Schematy walidacji dla domeny Wycen — jedno źródło prawdy dla formularzy
+ * i Server Actions (CLAUDE.md §5). Dwa rodzaje wyceny (`kind`, §3): lamele
+ * aluminiowe (silnik cenowy) i serwis (pozycje wpisywane ręcznie). Klient
+ * wyceny serwisowej może być opcjonalnie podpięty do bazy klientów serwisu
+ * (`customer`/`site`) — dane i tak trafiają do płaskich pól `client_*`,
+ * tak jak w lamelach.
  */
 
 /** Integer procent 0..max — akceptuje string z formularza i number (idempotentne). */
@@ -116,6 +120,19 @@ export const quoteCompanySettingsFieldsSchema = z.object({
   quoteNumberPrefix: z.string().trim().min(1, "Podaj prefiks numeracji").max(20),
 });
 export type QuoteCompanySettingsValues = z.output<typeof quoteCompanySettingsFieldsSchema>;
+
+// ---------------------------------------------------------------------------
+// quote — nowa wycena
+// ---------------------------------------------------------------------------
+
+/** Nowa wycena serwisowa: klient opcjonalny — wybrany z bazy klientów (prefill
+ * danych) albo brak (dane wpisuje się ręcznie w edycji nagłówka, jak w lamelach). */
+export const createQuoteSchema = z.object({
+  kind: z.enum(QUOTE_KINDS).default("lamela"),
+  customerId: z.string().uuid().nullish(),
+  siteId: z.string().uuid().nullish(),
+});
+export type CreateQuoteValues = z.output<typeof createQuoteSchema>;
 
 // ---------------------------------------------------------------------------
 // quote — nagłówek
