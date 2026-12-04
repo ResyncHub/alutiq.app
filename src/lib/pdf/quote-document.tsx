@@ -75,11 +75,12 @@ const styles = StyleSheet.create({
     color: ACCENT,
   },
   companyLine: { fontSize: 8.5, color: MUTED },
+  headerTaglineBox: { width: 190, alignItems: "center" },
   headerTagline: {
     fontSize: 9.5,
     fontWeight: "bold",
     color: "#171717",
-    textAlign: "right",
+    textAlign: "center",
     lineHeight: 1.4,
   },
   headerRule: { height: 2, backgroundColor: ACCENT, marginBottom: 20 },
@@ -286,7 +287,7 @@ const UNIT_LABEL: Record<PdfCustomItem["unit"], string> = {
  * nie powtarzał tych samych danych dwa razy. */
 /** Ręczny podział na dwie linie zamiast zdania się na zawijanie — równe
  * linie wyglądają schludniej niż automatyczny wrap (który dzielił nierówno). */
-const SERWIS_TAGLINE_LINES = ["Serwis stolarki otworowej", "i automatyki okienno-drzwiowej"];
+const SERWIS_TAGLINE_LINES = ["Serwis stolarki otworowej i", "automatyki okienno-drzwiowej"];
 
 function fmtDate(d: Date | null): string {
   if (!d) return "—";
@@ -329,13 +330,13 @@ export function QuoteDocument({
           <Text style={styles.wordmark}>VEXAL</Text>
           <View style={styles.companyBlock}>
             {isServiceQuote ? (
-              <>
+              <View style={styles.headerTaglineBox}>
                 {SERWIS_TAGLINE_LINES.map((line) => (
                   <Text key={line} style={styles.headerTagline}>
                     {line}
                   </Text>
                 ))}
-              </>
+              </View>
             ) : (
               <>
                 <Text style={styles.companyName}>{company.name}</Text>
