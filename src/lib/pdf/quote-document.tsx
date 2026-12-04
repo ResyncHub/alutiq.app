@@ -76,11 +76,11 @@ const styles = StyleSheet.create({
   },
   companyLine: { fontSize: 8.5, color: MUTED },
   headerTagline: {
-    fontSize: 9,
-    color: MUTED,
+    fontSize: 9.5,
+    fontWeight: "bold",
+    color: "#171717",
     textAlign: "right",
-    maxWidth: 170,
-    lineHeight: 1.3,
+    lineHeight: 1.4,
   },
   headerRule: { height: 2, backgroundColor: ACCENT, marginBottom: 20 },
 
@@ -284,7 +284,9 @@ const UNIT_LABEL: Record<PdfCustomItem["unit"], string> = {
 /** Nagłówek PDF wyceny serwisowej pokazuje to zamiast danych firmy (te są
  * już niżej, w boksie „wystawia") — na prośbę użytkownika, żeby róg strony
  * nie powtarzał tych samych danych dwa razy. */
-const SERWIS_TAGLINE = "Serwis stolarki otworowej i automatyki okienno-drzwiowej";
+/** Ręczny podział na dwie linie zamiast zdania się na zawijanie — równe
+ * linie wyglądają schludniej niż automatyczny wrap (który dzielił nierówno). */
+const SERWIS_TAGLINE_LINES = ["Serwis stolarki otworowej", "i automatyki okienno-drzwiowej"];
 
 function fmtDate(d: Date | null): string {
   if (!d) return "—";
@@ -327,7 +329,13 @@ export function QuoteDocument({
           <Text style={styles.wordmark}>VEXAL</Text>
           <View style={styles.companyBlock}>
             {isServiceQuote ? (
-              <Text style={styles.headerTagline}>{SERWIS_TAGLINE}</Text>
+              <>
+                {SERWIS_TAGLINE_LINES.map((line) => (
+                  <Text key={line} style={styles.headerTagline}>
+                    {line}
+                  </Text>
+                ))}
+              </>
             ) : (
               <>
                 <Text style={styles.companyName}>{company.name}</Text>
