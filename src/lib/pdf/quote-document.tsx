@@ -38,6 +38,10 @@ Font.register({
   ],
 });
 
+// Domyślny silnik dzielenia wyrazów łamie polskie słowa w losowych miejscach
+// (np. "ok-ienno-drzwiowej") — wyłączone, zawijanie tylko po spacjach/myślnikach.
+Font.registerHyphenationCallback((word) => [word]);
+
 const ACCENT = "#1c2333";
 const ACCENT_SOFT = "#eef0f4";
 const BORDER = "#dfe1e6";
@@ -71,6 +75,13 @@ const styles = StyleSheet.create({
     color: ACCENT,
   },
   companyLine: { fontSize: 8.5, color: MUTED },
+  headerTagline: {
+    fontSize: 9,
+    color: MUTED,
+    textAlign: "right",
+    maxWidth: 170,
+    lineHeight: 1.3,
+  },
   headerRule: { height: 2, backgroundColor: ACCENT, marginBottom: 20 },
 
   title: { fontSize: 19, fontWeight: "bold", color: ACCENT, marginBottom: 3 },
@@ -270,6 +281,11 @@ const UNIT_LABEL: Record<PdfCustomItem["unit"], string> = {
   mb: "mb",
 };
 
+/** Nagłówek PDF wyceny serwisowej pokazuje to zamiast danych firmy (te są
+ * już niżej, w boksie „wystawia") — na prośbę użytkownika, żeby róg strony
+ * nie powtarzał tych samych danych dwa razy. */
+const SERWIS_TAGLINE = "Serwis stolarki otworowej i automatyki okienno-drzwiowej";
+
 function fmtDate(d: Date | null): string {
   if (!d) return "—";
   return d.toLocaleDateString("pl-PL");
@@ -284,6 +300,7 @@ function fmtPhone(raw: string): string {
 }
 
 export function QuoteDocument({
+  kind,
   company,
   client,
   quote,
@@ -291,6 +308,7 @@ export function QuoteDocument({
   customItems,
   itemsSubtotalGr,
 }: {
+  kind: "lamela" | "serwis";
   company: PdfCompany;
   client: PdfClient | null;
   quote: PdfQuote;
@@ -298,6 +316,7 @@ export function QuoteDocument({
   customItems: PdfCustomItem[];
   itemsSubtotalGr: number;
 }) {
+  const isServiceQuote = kind === "serwis";
   let counter = 0;
   const moduleNumbers = openings.map((opening) => opening.modules.map(() => ++counter));
 
@@ -307,11 +326,17 @@ export function QuoteDocument({
         <View style={styles.headerRow}>
           <Text style={styles.wordmark}>VEXAL</Text>
           <View style={styles.companyBlock}>
-            <Text style={styles.companyName}>{company.name}</Text>
-            {company.address && <Text style={styles.companyLine}>{company.address}</Text>}
-            {company.nip && <Text style={styles.companyLine}>NIP: {company.nip}</Text>}
-            {company.phone && <Text style={styles.companyLine}>{fmtPhone(company.phone)}</Text>}
-            {company.email && <Text style={styles.companyLine}>{company.email}</Text>}
+            {isServiceQuote ? (
+              <Text style={styles.headerTagline}>{SERWIS_TAGLINE}</Text>
+            ) : (
+              <>
+                <Text style={styles.companyName}>{company.name}</Text>
+                {company.address && <Text style={styles.companyLine}>{company.address}</Text>}
+                {company.nip && <Text style={styles.companyLine}>NIP: {company.nip}</Text>}
+                {company.phone && <Text style={styles.companyLine}>{fmtPhone(company.phone)}</Text>}
+                {company.email && <Text style={styles.companyLine}>{company.email}</Text>}
+              </>
+            )}
           </View>
         </View>
         <View style={styles.headerRule} />
@@ -324,7 +349,7 @@ export function QuoteDocument({
 
         <View style={styles.infoRow}>
           <View style={styles.infoBox}>
-            <Text style={styles.infoLabel}>Wystawia</Text>
+            {!isServiceQuote && <Text style={styles.infoLabel}>Wystawia</Text>}
             <Text style={styles.infoName}>{company.name}</Text>
             {company.address && <Text style={styles.infoValue}>{company.address}</Text>}
             {company.nip && <Text style={styles.infoValue}>NIP: {company.nip}</Text>}
@@ -332,7 +357,7 @@ export function QuoteDocument({
           </View>
           {client && (
             <View style={styles.infoBox}>
-              <Text style={styles.infoLabel}>Dla</Text>
+              {!isServiceQuote && <Text style={styles.infoLabel}>Dla</Text>}
               <Text style={styles.infoName}>{client.name}</Text>
               {client.address && <Text style={styles.infoValue}>{client.address}</Text>}
               {client.nip && <Text style={styles.infoValue}>NIP: {client.nip}</Text>}

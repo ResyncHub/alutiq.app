@@ -67,6 +67,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   const pdfBuffer = await renderToBuffer(
     QuoteDocument({
+      kind: quote.kind as "lamela" | "serwis",
       company: {
         name: company?.name ?? "Twoja firma",
         address: company?.address ?? null,
