@@ -137,3 +137,92 @@ export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
 export function expenseCategoryLabel(value: string): string {
   return (EXPENSE_CATEGORY_LABELS as Record<string, string>)[value] ?? value;
 }
+
+// Moduł Wycen (lamele aluminiowe) — wartości zgodne z CHECK w migracji §3.
+
+export const QUOTE_STATUSES = ["draft", "sent", "accepted", "rejected"] as const;
+export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
+
+export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
+  draft: "Szkic",
+  sent: "Wysłana",
+  accepted: "Zaakceptowana",
+  rejected: "Odrzucona",
+};
+
+/** Klasy Tailwind koloru statusu wyceny (tło + tekst), spójne z JOB_STATUS_CLASSES. */
+export const QUOTE_STATUS_CLASSES: Record<QuoteStatus, string> = {
+  draft: "bg-surface-2 text-muted",
+  sent: "bg-accent/15 text-accent",
+  accepted: "bg-success/15 text-success",
+  rejected: "bg-danger/15 text-danger",
+};
+
+export function quoteStatusClasses(value: string): string {
+  return (QUOTE_STATUS_CLASSES as Record<string, string>)[value] ?? "bg-surface-2 text-muted";
+}
+
+export function quoteStatusLabel(value: string): string {
+  return (QUOTE_STATUS_LABELS as Record<string, string>)[value] ?? value;
+}
+
+export const LAMELA_FINISHES = ["malowana_ral", "drewnopodobna"] as const;
+export type LamelaFinishValue = (typeof LAMELA_FINISHES)[number];
+
+export const LAMELA_FINISH_LABELS: Record<LamelaFinishValue, string> = {
+  malowana_ral: "Malowana RAL",
+  drewnopodobna: "Drewnopodobna",
+};
+
+export function lamelaFinishLabel(value: string): string {
+  return (LAMELA_FINISH_LABELS as Record<string, string>)[value] ?? value;
+}
+
+export const OKUCIE_MATERIALS = ["aluminiowe", "plastikowe"] as const;
+export type OkucieMaterialValue = (typeof OKUCIE_MATERIALS)[number];
+
+export const OKUCIE_MATERIAL_LABELS: Record<OkucieMaterialValue, string> = {
+  aluminiowe: "Aluminiowe",
+  plastikowe: "Plastikowe",
+};
+
+export function okucieMaterialLabel(value: string): string {
+  return (OKUCIE_MATERIAL_LABELS as Record<string, string>)[value] ?? value;
+}
+
+export const LAMELA_ORIENTATIONS = ["poziomo", "pionowo"] as const;
+export type LamelaOrientationValue = (typeof LAMELA_ORIENTATIONS)[number];
+
+export const LAMELA_ORIENTATION_LABELS: Record<LamelaOrientationValue, string> = {
+  poziomo: "Lamele poziome",
+  pionowo: "Lamele pionowe",
+};
+
+export function lamelaOrientationLabel(value: string): string {
+  return (LAMELA_ORIENTATION_LABELS as Record<string, string>)[value] ?? value;
+}
+
+export const QUOTE_MODULE_TYPES = ["staly", "jezdny"] as const;
+export type QuoteModuleTypeValue = (typeof QUOTE_MODULE_TYPES)[number];
+
+export const QUOTE_MODULE_TYPE_LABELS: Record<QuoteModuleTypeValue, string> = {
+  staly: "Stały",
+  jezdny: "Jezdny (przesuwny)",
+};
+
+export function quoteModuleTypeLabel(value: string): string {
+  return (QUOTE_MODULE_TYPE_LABELS as Record<string, string>)[value] ?? value;
+}
+
+export const PROFILE_TYPES = ["rama", "drzwi_przesuwne_gorny", "drzwi_przesuwne_dolny"] as const;
+export type ProfileTypeValue = (typeof PROFILE_TYPES)[number];
+
+export const PROFILE_TYPE_LABELS: Record<ProfileTypeValue, string> = {
+  rama: "Profil ramy",
+  drzwi_przesuwne_gorny: "Profil górny (drzwi przesuwne)",
+  drzwi_przesuwne_dolny: "Profil dolny (drzwi przesuwne)",
+};
+
+export function profileTypeLabel(value: string): string {
+  return (PROFILE_TYPE_LABELS as Record<string, string>)[value] ?? value;
+}

@@ -56,7 +56,7 @@ Słownik domenowy — trzymaj się go, nie wymyślaj synonimów:
 | urządzenie | `device` | brama, napęd, okno, drzwi — z numerem seryjnym i gwarancją |
 | zlecenie | `job` | jednostka pracy = zarazem wpis w kalendarzu; ma termin (`scheduled_at`), zdjęcia i koszty |
 | wizyta | — | dla serwisanta wizyta = zlecenie; osobnej tabeli `visit` nie ma (decyzja 2026-08-13) |
-| wycena | `quote` | |
+| wycena | `quote` | oferta cenowa na lamele aluminiowe; osobna domena od serwisu — bez relacji do `customer`/`site` |
 | wydatek | `expense` | materiał, paliwo, podwykonawca |
 | wpłata | `payment` | pieniądze, które wpłynęły |
 
