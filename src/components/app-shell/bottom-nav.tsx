@@ -6,6 +6,7 @@ import {
   CalendarDays,
   ClipboardList,
   LayoutDashboard,
+  Ruler,
   Users,
   Wallet,
   MessageSquare,
@@ -17,6 +18,7 @@ const ITEMS = [
   { href: "/kalendarz", label: "Kalendarz", icon: CalendarDays },
   { href: "/zlecenia", label: "Zlecenia", icon: ClipboardList },
   { href: "/klienci", label: "Klienci", icon: Users },
+  { href: "/wyceny", label: "Wyceny", icon: Ruler },
   { href: "/finanse", label: "Finanse", icon: Wallet },
   { href: "/czat", label: "Czat", icon: MessageSquare },
 ] as const;
